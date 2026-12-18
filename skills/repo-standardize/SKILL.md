@@ -45,7 +45,7 @@ repository's `CLAUDE.md` once it is approved, with a status per stage.
 ## Phase 3: backup and rehearsal
 
 1. `python3 scripts/snapshot.py save <repository> <backup>/before.json`, a `git bundle` with all branches, and an archive of the files that are
-   not in git. Restore them in a temporary folder and compare. Keep the backup outside the repository.
+   not in git, including every `.snakemake/metadata`. Restore them in a temporary folder and compare. Keep the backup outside the repository.
 2. Write the moves in a tab-separated file (`old<TAB>new`; an empty second column means removed on purpose; the most specific line wins).
 3. Do the whole change in a copy first, with the checks of phase 5. Simple cases (a few moves inside one project, nothing that records paths)
    can skip the copy, never the backup.
@@ -82,6 +82,12 @@ Say what will be pushed and which published addresses will stop working. After t
 
 ## Lessons
 
+- **The run records (`.snakemake/metadata`) are part of the backup.** They are not in git, and a mistake there makes Snakemake rerun analyses.
+  Run `smk_relocate.py` without `--apply` first: with no moves and no new locks, it must report no updated or renamed record.
+- A lock added later must be exported from the environment that made the results (`conda list -p <env> --explicit --md5`). If that environment no
+  longer exists, the lock comes from a new installation: say so in the README.
+- `git clone` gives files arbitrary times milliseconds apart, so Snakemake can schedule a job although nothing changed. Prove it with the commit and
+  the times before restoring a date.
 - **Never install conda environments in parallel:** it emptied files of the shared package cache, which broke other environments.
 - Snakemake includes the folder path in the hash of an environment, so a moved project looks changed although nothing changed.
 - Building one report makes Snakemake create the environments of every rule; `rebuild_reports.sh` creates only the one needed.

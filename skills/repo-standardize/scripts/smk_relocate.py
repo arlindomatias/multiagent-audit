@@ -8,7 +8,7 @@ Run it at the FINAL location, after the paths were edited and the diff was revie
    path, a comment or a link: that is why the review comes first.
 2. Run records (.snakemake/metadata): paths of moved files are rewritten, and the environment hash is recomputed, because Snakemake
    includes the folder path in it. The hash changes only if the stored one matches the old location and the environment file and lock are
-   unchanged (except comments).
+   unchanged (except comments). A lock that was added is accepted when it equals the installed environment.
 Then run `snakemake -n`: what is still scheduled needs an explanation. Do not hide it with --touch."""
 import argparse
 import base64
@@ -47,7 +47,7 @@ def rewriter(p_old, p_new):
         if "/" not in tok or not (path in old or path in dirs):
             return tok
         q = move(path, mv)
-        if not q:
+        if not q or (q, p_new) == (path, p_old):
             return tok
         r = os.path.relpath(q, p_new) + ("/" if tok.endswith("/") else "")
         return r
@@ -70,7 +70,7 @@ def env_hash(text, pin, deploy, prefix):
     return hashlib.md5(h.hexdigest().encode()).hexdigest()
 
 
-unknown = Counter()
+unknown, locks = Counter(), {}
 for s in [f for f in old if os.path.basename(f) == "Snakefile"]:
     q = move(s, mv)
     if not q or not (N / q).is_file():
@@ -87,17 +87,32 @@ for s in [f for f in old if os.path.basename(f) == "Snakefile"]:
         for e in (".linux-64.pin.txt", ".post-deploy.sh"):
             w, v = y.rsplit(".", 1)[0] + e, Path(str(N / z).rsplit(".", 1)[0] + e)
             extra[e] = v.read_bytes() if v.is_file() else None
-            ok = ok and (old[w][0] if w in old else None) == (hashlib.sha256(extra[e]).hexdigest() if extra[e] is not None else None)
+            same = (old[w][0] if w in old else None) == (hashlib.sha256(extra[e]).hexdigest() if extra[e] is not None else None)
+            if e.endswith("pin.txt") and w not in old and extra[e] is not None:
+                new_lock = True
+            else:
+                new_lock, ok = (False if e.endswith("pin.txt") else new_lock), ok and same
         if ok:
             pin, dep = extra[".linux-64.pin.txt"], extra[".post-deploy.sh"]
-            hashes[env_hash(before, pin, dep, os.path.join(old_root, p_old, ".snakemake/conda"))] = env_hash(now, pin, dep, N / p_new / ".snakemake/conda")
+            conda_old = os.path.join(old_root, p_old, ".snakemake/conda")
+            if new_lock:  # a lock added now is accepted only if it lists exactly the packages installed when the records were made
+                inner = hashlib.md5(conda_old.encode())
+                for part in (dep, before):
+                    inner.update(part or b"")
+                installed = {x.stem for x in (N / p_new / ".snakemake/conda" / (inner.hexdigest() + "_") / "conda-meta").glob("*.json")}
+                locked = {re.sub(r"(\.conda|\.tar\.bz2)$", "", x.split("#")[0].rsplit("/", 1)[-1]) for x in pin.decode().splitlines() if x.startswith("http")}
+                if not installed or installed != locked:
+                    locks.setdefault(z, False)
+                    continue
+                locks[z] = True
+            hashes[env_hash(before, None if new_lock else pin, dep, os.path.join(old_root, p_old, ".snakemake/conda"))] = env_hash(now, pin, dep, N / p_new / ".snakemake/conda")
     meta = N / p_new / ".snakemake/metadata"
     for r in [x for x in meta.rglob("*") if x.is_file()] if meta.is_dir() else []:
         n["run records"] += 1
         rec = json.loads(r.read_text())
         keep = ("conda_env", "software_stack_hash", "job_hash")
         new = {k: (v if k in keep else fix(v)) for k, v in rec.items()}
-        if isinstance(new.get("input"), list):
+        if isinstance(new.get("input"), list) and new["input"] != rec["input"]:
             new["input"] = sorted(new["input"])  # Snakemake stores them sorted
         k = rec.get("software_stack_hash")
         if k in hashes:
@@ -111,14 +126,17 @@ for s in [f for f in old if os.path.basename(f) == "Snakefile"]:
                 r.write_text(json.dumps(new)); os.utime(r, ns=(t, t))
         try:  # outputs that changed place inside the project have their path in the name of the record
             o = base64.urlsafe_b64decode(r.name + "=" * (-len(r.name) % 4)).decode()
-            oq = move(os.path.normpath(os.path.join(p_old, o)), mv)
-            if oq and os.path.relpath(oq, p_new) != os.path.normpath(o):
+            o_old = os.path.normpath(os.path.join(p_old, o))
+            oq = None if os.path.isabs(o) else move(o_old, mv)  # absolute paths ($DATA) are outside the repository: never renamed
+            if oq and (oq, p_new) != (o_old, p_old) and os.path.relpath(oq, p_new) != os.path.normpath(o):
                 n["run records renamed"] += 1
                 if a.apply:
                     r.rename(r.with_name(base64.urlsafe_b64encode(os.path.relpath(oq, p_new).encode()).decode()))
         except (ValueError, UnicodeDecodeError):
             n["records with long names, not checked"] += 1
 print(*(f"{k}: {v}" for k, v in n.items()), sep="\n")
+for z, same in locks.items():
+    print(f"new lock {'equals the installed environment' if same else 'NOT accepted (differs from the installed environment, or none is installed)'}: {z}")
 if unknown:
     print("environment hash not recognized (old records, or an edited environment file):", dict(unknown))
 if not a.apply:

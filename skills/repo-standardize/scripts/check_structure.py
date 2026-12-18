@@ -92,8 +92,10 @@ for p, t in sorted(projects.items()):
     rel = {f: f.relative_to(p) for f in inside}
     top = {r.parts[0] for r in rel.values() if len(r.parts) > 1}
     need = ["data", "results", "plots", "envs"] + (["reports"] if t == "pipeline" else ["notebooks"])
+    smk = R / p / "Snakefile"
+    shared = smk.is_file() and re.search(r"^include\s*:", smk.read_text(errors="replace"), re.M)
     if miss := [x for x in need if not (R / p / x).is_dir()]:
-        say("FIX", "missing folders", miss)
+        say("CHECK" if shared and miss == ["envs"] else "FIX", "missing folders" + (" (the included file may have its own envs/)" if shared else ""), miss)
     if not any(r.parts[0] == "README.md" for r in rel.values()):
         say("FIX", "no README.md")
     extra = top - set(need) - {"logs", "cache", "config", "scripts", "reports"}
@@ -126,7 +128,7 @@ for p, t in sorted(projects.items()):
         if str(e.with_suffix("")) + ".linux-64.pin.txt" not in names:
             say("FIX", "environment without a lock", [e])
         free = [d for d in re.findall(r"^\s+-\s+([\w.\-]+)\s*(?:#.*)?$", s, re.M) if d not in ("conda-forge", "bioconda", "defaults", "nodefaults", "pip")]
-        if free:
+        if free and str(e.with_suffix("")) + ".linux-64.pin.txt" not in names:
             say("CHECK", f"{e.name}: packages without a version", free)
 
     if t == "pipeline":
@@ -197,9 +199,9 @@ personal, data = [], []
 for f in size:
     if Path(f).suffix.lower() in TEXT and size[f] < 60:
         s = (R / f).read_text(errors="ignore")
-        if re.search(r"/(?:home|Users)/[a-z][\w.-]*/", s):
+        if re.search(r"(?<![\w.])/(?:home|Users)/[a-z][\w.-]*/", s):
             personal.append(f)
-        elif re.search(r"""["'\s=]/(?:mnt|media)/\w""", s) and not f.endswith(".html"):
+        elif re.search(r"""["'\s=>]/(?:mnt|media)/\w""", s):
             data.append(f)
 if personal:
     say("FIX", "personal paths in versioned files", personal)
