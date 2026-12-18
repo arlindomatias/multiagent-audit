@@ -38,3 +38,7 @@ An update of this repository applies to every project at once.
 
 Only the differential omics checklist comes from a completed audit. The others are starting points, to be revised
 with what each audit finds.
+
+## License
+
+[MIT](LICENSE) © 2026 Arlindo César Matias Pereira.
