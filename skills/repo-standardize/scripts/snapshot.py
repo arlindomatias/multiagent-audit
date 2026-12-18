@@ -19,6 +19,14 @@ def sha(p):
         return hashlib.file_digest(fh, "sha256").hexdigest()
 
 
+def outputs(p):
+    """Hash of a notebook without the source of its cells: saved outputs, metadata and cell order."""
+    nb = json.loads(p.read_text())
+    for c in nb.get("cells", []):
+        c.pop("source", None)
+    return hashlib.sha256(json.dumps(nb, sort_keys=True).encode()).hexdigest()
+
+
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 sp = ap.add_subparsers(dest="cmd", required=True)
 s = sp.add_parser("save"); s.add_argument("repo"); s.add_argument("out")
@@ -29,10 +37,12 @@ if a.cmd == "save":
     files = {f: [sha(root / f), (root / f).stat().st_mtime_ns] for f in walk(root)}
     # environment files are kept whole: smk_relocate.py tells edited comments from edited packages
     envs = {f: (root / f).read_text() for f in files if f.endswith((".yaml", ".yml")) and "dependencies:" in (root / f).read_text(errors="replace")}
-    Path(a.out).write_text(json.dumps({"root": str(root), "files": files, "envs": envs}))
+    Path(a.out).write_text(json.dumps({"root": str(root), "files": files, "envs": envs,
+                                       "notebooks": {f: outputs(root / f) for f in files if f.endswith(".ipynb")}}))
     print(f"{len(files)} files recorded in {a.out}")
     sys.exit()
-old = json.loads(Path(a.snapshot).read_text())["files"]
+snap = json.loads(Path(a.snapshot).read_text())
+old, notebooks = snap["files"], snap.get("notebooks", {})
 mv = read_moves(a.moves)
 same, edited, data, missing, removed = 0, [], [], [], []
 for f, (h, _) in old.items():
@@ -44,7 +54,8 @@ for f, (h, _) in old.items():
     elif sha(root / n) == h:
         same += 1
     else:
-        (edited if {Path(f).suffix.lower(), Path(f).name} & EDITABLE else data).append(f"{f} -> {n}" if n != f else f)
+        ok = outputs(root / n) == notebooks[f] if f in notebooks else {Path(f).suffix.lower(), Path(f).name} & EDITABLE
+        (edited if ok else data).append(f"{f} -> {n}" if n != f else f)
 print(f"identical {same} | edited code, text or reports {len(edited)} | removed on purpose {len(removed)} | DATA CHANGED {len(data)} | MISSING {len(missing)}")
 for title, x in (("data changed", data), ("missing", missing), ("removed on purpose", removed), ("edited (review the diff)", edited)):
     if x:
