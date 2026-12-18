@@ -1,4 +1,4 @@
-# A5: reproducibility and conventions (REP)
+# reproducibility-checker: reproducibility and conventions (REP)
 
 Besides `findings.md`, write `report_vs_tables.md`: each number in the reports and READMEs, the value recomputed
 from the source table, and whether they match.

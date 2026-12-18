@@ -3,7 +3,7 @@
 Each agent writes `findings.md`, most severe first. One blank line separates findings. Fields, in this order:
 
 ```
-[COD-001] Agent: A1 | Severity: High | Confidence: High
+[COD-001] Agent: code-reviewer | Severity: High | Confidence: High
 Category: bug | data | method | interpretation | reproducibility | visual | docs
 Projects affected: <projects, and shared scripts that spread the problem>
 Location: <file:line, table column, figure or report section>
@@ -15,11 +15,11 @@ Related: <other finding IDs, optional>
 
 | Prefix | Agent |
 |---|---|
-| COD | A1 code and pipeline |
-| DAT | A2 data and metadata |
-| SCI | A3 science and statistics |
-| VIS | A4 figures and reports |
-| REP | A5 reproducibility |
+| COD | code-reviewer |
+| DAT | data-auditor |
+| SCI | statistics-reviewer |
+| VIS | figure-reviewer |
+| REP | reproducibility-checker |
 
 Low and Cosmetic findings may be short: the header line, Location and Description are enough.
 

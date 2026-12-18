@@ -1,0 +1,52 @@
+max |logFC - published|: 4.884981e-15  max |P - published|: 5.551115e-16 
+t: median 0.2399071  share > 0 0.5861538 ; complete proteins only: median 0.2513328 share > 0 0.5953838 ; with missing: median 0.190219 share > 0 0.5654613 
+df.total range 9.550273 9.550273 
+ 0.1%    1%   25%   50%   75%   99% 99.9% 
+-3.38 -2.17 -0.46  0.24  1.09  3.02  3.92 
+[1] -4.21 -2.79 -0.70  0.00  0.70  2.79  4.21
+
+PCA
+raw 
+ PC1 34.0%  R2 group 0.036  R2 batch 0.844
+ PC2 19.0%  R2 group 0.247  R2 batch 0.001
+ PC3 14.7%  R2 group 0.051  R2 batch 0.005
+ PC4 12.0%  R2 group 0.225  R2 batch 0.138
+corrected 
+ PC1 27.4%  R2 group 0.208  R2 batch 0.000
+ PC2 22.4%  R2 group 0.117  R2 batch 0.000
+ PC3 20.7%  R2 group 0.266  R2 batch 0.000
+ PC4 12.0%  R2 group 0.061  R2 batch 0.000
+mean distance within group 100.9084  between 103.9601 
+residual SS by sample (share):
+Sham_1 Sham_2 Sham_3 Sham_4  ACT_1  ACT_2  ACT_3  ACT_4 
+ 0.147  0.161  0.079  0.082  0.186  0.160  0.089  0.095 
+
+Relabelled groups, balanced inside each batch: 2 of 4 per batch; 18 distinct splits
+Sham_1,Sham_2,Sham_3,Sham_4  p<0.01  38  calls  38 (up   9) heatmap signed z-score gap 0.97 <- REAL
+Sham_1,Sham_2,Sham_3,ACT_3   p<0.01  56  calls  56 (up  13) heatmap signed z-score gap 1.05
+Sham_1,Sham_2,Sham_3,ACT_4   p<0.01  23  calls  23 (up   8) heatmap signed z-score gap 1.29
+Sham_1,Sham_2,Sham_4,ACT_3   p<0.01  45  calls  45 (up  10) heatmap signed z-score gap 0.84
+Sham_1,Sham_2,Sham_4,ACT_4   p<0.01  39  calls  39 (up   8) heatmap signed z-score gap 1.27
+Sham_1,Sham_2,ACT_3,ACT_4    p<0.01  10  calls  10 (up   4) heatmap signed z-score gap 1.24
+Sham_1,Sham_3,Sham_4,ACT_1   p<0.01  33  calls  33 (up  11) heatmap signed z-score gap 1.27
+Sham_1,Sham_3,ACT_1,ACT_3    p<0.01  45  calls  45 (up  14) heatmap signed z-score gap 1.25
+Sham_1,Sham_3,ACT_1,ACT_4    p<0.01  25  calls  25 (up  12) heatmap signed z-score gap 1.23
+Sham_1,Sham_4,ACT_1,ACT_3    p<0.01  23  calls  23 (up   8) heatmap signed z-score gap 1.15
+Sham_1,Sham_4,ACT_1,ACT_4    p<0.01  39  calls  39 (up  13) heatmap signed z-score gap 1.06
+Sham_1,ACT_1,ACT_3,ACT_4     p<0.01  20  calls  20 (up   8) heatmap signed z-score gap 1.20
+Sham_1,Sham_3,Sham_4,ACT_2   p<0.01  18  calls  18 (up   6) heatmap signed z-score gap 1.43
+Sham_1,Sham_3,ACT_2,ACT_3    p<0.01  40  calls  40 (up  27) heatmap signed z-score gap 1.28
+Sham_1,Sham_3,ACT_2,ACT_4    p<0.01  20  calls  20 (up  10) heatmap signed z-score gap 1.37
+Sham_1,Sham_4,ACT_2,ACT_3    p<0.01  44  calls  44 (up  26) heatmap signed z-score gap 1.14
+Sham_1,Sham_4,ACT_2,ACT_4    p<0.01  25  calls  25 (up  16) heatmap signed z-score gap 1.47
+Sham_1,ACT_2,ACT_3,ACT_4     p<0.01  18  calls  18 (up   9) heatmap signed z-score gap 1.41
+
+plotMD method arguments and highlight arguments (limma 3.66.0 )
+function (object, column = ncol(object), coef = NULL, xlab = "Average log-expression", 
+    ylab = "log-fold-change", main = colnames(object)[column], 
+    status = object$genes$Status, ...) 
+NULL
+function (x, y, status = NULL, values = NULL, hl.pch = 16, hl.col = NULL, 
+    hl.cex = 1, legend = "topright", bg.pch = 16, bg.col = "black", 
+    bg.cex = 0.3, pch = NULL, col = NULL, cex = NULL, ...) 
+NULL

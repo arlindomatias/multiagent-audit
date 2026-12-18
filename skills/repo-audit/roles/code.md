@@ -1,8 +1,8 @@
-# A1: code and pipeline (COD)
+# code-reviewer: code and pipeline (COD)
 
 Besides `findings.md`, write:
 - `analysis_logic.md`: what the code **actually does**, step by step (filters, model, contrasts, thresholds,
-  background sets, ranking), noting each difference from the README and report. A3 depends on it.
+  background sets, ranking), noting each difference from the README and report. The statistics-reviewer depends on it.
 - `config_map.md`: config key → code that reads it → effect. Flag unread keys and hard-coded values.
 
 Check:

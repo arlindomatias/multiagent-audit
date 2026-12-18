@@ -1,0 +1,56 @@
+status {'NS': 5162, 'Up': 29, 'Down': 9} DE file rows 38 robust 20
+P<0.01: 38 expected 52.0 | P<0.05: 316 expected 260.0 | min FDR 0.652771648226348
+first five 0.02 bins [108 136 135 130 104] flat = 104.0
+no estimate without imputation: 20 | r all 0.655 | complete n 3596 r 1.0 max diff 0.0 | >=1 missing n 1584 r 0.462
+opposite sign among >=1 missing: 0.328
+calls by missing>0 and robust:
+ robust_noimp  False  True 
+miss                      
+False             3     17
+True             15      3
+robust with missing: [['Cdh8', 1], ['Fam151b', 1], ['Btf3', 1]]
+calls without symbol: [['Q8WUR0', 'Protein C19orf12 homolog', -4.74478726712727, 0.0040274284083618, True]]
+GO 104 NES>0 79 NES<0 25
+                          Description     NES  p.adjust  Count  setSize  GeneRatio
+0        mitochondrial inner membrane  1.6834    0.0000    157      361     0.4349
+1            organelle inner membrane  1.6445    0.0000    159      375     0.4240
+2                  G protein activity  2.0418    0.0000     35       67     0.5224
+3  structural constituent of ribosome  1.8841    0.0000     62      134     0.4627
+4                   ribosomal subunit  1.7848    0.0001     73      153     0.4771
+5                     GTPase activity  1.7642    0.0001     73      165     0.4424
+6           translation at presynapse  2.0148    0.0002     28       43     0.6512
+7             large ribosomal subunit  1.8627    0.0002     52       91     0.5714
+8              translation at synapse  2.0014    0.0002     28       44     0.6364
+9          translation at postsynapse  2.0014    0.0002     28       44     0.6364
+                                             Description     NES  p.adjust  Count  setSize  GeneRatio
+10                                chromatin organization -1.7417    0.0002     47      173     0.2717
+11                                     chromatin binding -1.8050    0.0003     39      132     0.2955
+12                                             chromatin -1.7039    0.0005     51      172     0.2965
+21  transcription regulatory region nucleic acid binding -1.8360    0.0016     28       93     0.3011
+24                           double-stranded DNA binding -1.7375    0.0018     34      119     0.2857
+40                                       histone binding -2.0447    0.0052     18       46     0.3913
+44           transcription cis-regulatory region binding -1.8058    0.0059     27       91     0.2967
+46         sequence-specific double-stranded DNA binding -1.7224    0.0077     28       98     0.2857
+47                         sequence-specific DNA binding -1.6283    0.0088     32      126     0.2540
+49                                  chromatin remodeling -1.6043    0.0088     38      142     0.2676
+top 15 by p.adjust: ['mitochondrial inner membrane', 'organelle inner membrane', 'G protein activity', 'structural constituent of ribosome', 'ribosomal subunit', 'GTPase activity', 'translation at presynapse', 'large ribosomal subunit', 'translation at synapse', 'translation at postsynapse', 'chromatin organization', 'chromatin binding', 'chromatin', 'cytosolic ribosome', 'oxidative phosphorylation']
+top 30: NES<0: 5
+KEGG 12 NES>0 12 NES<0 0
+                                         Description     NES  p.adjust  Count  setSize  GeneRatio
+0                                           Ribosome  1.8001    0.0000     74      151     0.4901
+1                                Coronavirus disease  1.7761    0.0002     52      104     0.5000
+2                          Oxidative phosphorylation  1.7604    0.0006     51       93     0.5484
+3  Chemical carcinogenesis - reactive oxygen species  1.6704    0.0006     67      137     0.4891
+4                                      Thermogenesis  1.6096    0.0018     64      139     0.4604
+5  Pathways of neurodegeneration - multiple diseases  1.4681    0.0019    102      277     0.3682
+6                  Non-alcoholic fatty liver disease  1.6976    0.0022     48       88     0.5455
+7                            Diabetic cardiomyopathy  1.5632    0.0099     53      125     0.4240
+8                                  Parkinson disease  1.4657    0.0230     73      182     0.4011
+9                                  Alzheimer disease  1.4252    0.0259     80      216     0.3704
+Empty DataFrame
+Columns: [Description, NES, p.adjust, Count, setSize, GeneRatio]
+Index: []
+top 15 by p.adjust: ['Ribosome', 'Coronavirus disease', 'Oxidative phosphorylation', 'Chemical carcinogenesis - reactive oxygen species', 'Thermogenesis', 'Pathways of neurodegeneration - multiple diseases', 'Non-alcoholic fatty liver disease', 'Diabetic cardiomyopathy', 'Parkinson disease', 'Alzheimer disease', 'Amyotrophic lateral sclerosis', 'Huntington disease']
+top 30: NES<0: 0
+embedded images 15 identical to plots/: 15
+{'exploratory': 1, 'limitation': 0, 'enrichment map': 1, 'circular': 0, 'ranking': 1}

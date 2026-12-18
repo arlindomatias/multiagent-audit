@@ -1,4 +1,4 @@
-# A2: data and metadata (DAT)
+# data-auditor: data and metadata (DAT)
 
 Besides `findings.md`, write `profile.md` (per dataset: source, dimensions, units, groups, n, missing values,
 quality metrics, covariates) and `samples_<project>.tsv` (one row per unit, with group, covariates and QC).

@@ -1,0 +1,64 @@
+== Q3. Bias of the own-detected median
+Same sample (Sham_3), median over only the proteins that sample j detected, minus its median over all its proteins. A pure detection artefact:
+Sham_1 Sham_2 Sham_3 Sham_4  ACT_1  ACT_2  ACT_3  ACT_4 
+ 0.544  0.672  0.000  0.080  0.523  0.211  0.036  0.103 
+                    Sham_1 Sham_2 Sham_3 Sham_4 ACT_1 ACT_2 ACT_3 ACT_4
+own                  -0.88  -0.75   0.65   0.69 -0.24 -0.52  0.56  0.48
+complete             -1.15  -1.17   0.85   0.85 -0.45 -0.44  0.82  0.68
+pairwise_codetected  -1.06  -1.15   0.84   0.86 -0.47 -0.50  0.82  0.65
+ACT-Sham logFC moved by: complete -0.1596  pairwise -0.1116 
+          up down medLFC shared38 minFDR
+own       29    9  0.118       38  0.653
+complete  14   15 -0.042       23  0.533
+pairwise  17   13  0.006       26  0.517
+quantile  23    7  0.123       23  0.534
+cycloess  15   11  0.000       22  0.502
+total_sum 11   15 -0.071       20  0.536
+published calls kept in all six: 17 : Slc25a14 Fam151b Sigmar1 Cdh8 Fhl1 Nr2f1 Vps39 Arl1 Btf3 S100b Vamp1 Fam110b Vamp2  Exosc5 Pdzd11 Anks1b 
+complete-protein median, ACT-Sham after own centring (est, se, p): 0.16 0.09 0.137 
+
+== Q4. Imputation
+calls over 200 seeds: median 36 range 29 43 | published calls in >=95% seeds 24 ; <50% 9 | ever called 113 
+ of these, calls with imputed values: >=95% 4 of 18 
+Rubin pooling, 50 imputations: 13 2  shared with 38: 14  minFDR 0.9628  imputed calls kept 3 
+no imputation, exact coefficient: 36 7  min FDR 0.02949 ( Antkmt ) shared 20  estimable 5180 
+no imputation, complete centring: 16 12  min FDR 0.06725 
+no imputation, >= 6 of 8 values: 4654 proteins 35 5  min FDR 0.02603 
+detection 4/4 vs 0/4: ACT only 1  Sham only 1  | smallest Fisher P 0.02857  n 2  min FDR 1 
+presence/absence proteins per split (first = real): 2 6 2 4 1 0 6 3 3 1 1 5 1 1 1 3 4 5 
+real logFC vs shift for imputed calls: missing in B1 / B2: 33 18 
+
+== Q5. Model
+array weights 0.77 0.53 1.84 2.36 0.5 0.65 1.27 1.37  | by batch 0.61 0.61 1.65 1.65 0.61 0.61 1.65 1.65 
+                                     up down P01 shared minFDR   df
+published                            29    9  38     38  0.653  9.6
+no batch                             15    5  20     19  0.838 10.9
+trend FALSE                          26   12  38     16  0.240  7.5
+robust eBayes                        27    8  35     34  0.766  9.7
+arrayWeights                         33   10  43     21  0.611  9.6
+weights by batch                     33   12  45     22  0.673  9.7
+complete centring + weights by batch 17   18  35     16  0.593  9.5
+B2 only                              17   13  30      1  0.043  5.9
+residual df 5  prior df 4.55 
+complete proteins : residual variance B1 / B2 0.49 0.24 
+with missing : residual variance B1 / B2 2.09 1.15 
+B1 vs B2 logFC correlation, complete 0.07742  Spearman 0.1655 ; after size loess -0.005502 
+same correlation in the false splits: -0.08 -0.09 0.09 0.08 0.14 0.09 -0.08 0.07 0.09 -0.2 -0.13 0.2 0.13 -0.07 -0.09 -0.14 -0.09 
+
+== Q6. Fallback list
+P<.01: 38 expected 52 ; P<.05: 316 expected 260 ; complete proteins P<.01 20 expected 35.96 ; pi0 convest 0.9251  lfdr 0.9549 ; complete 0.9691 
+complete centring + size: 11 17  shared 17  minFDR 0.6178  P<.01 28 
+published calls that hold in every specification and >=95% of seeds: 3 
+           SYM  logFC         P   kDa nmiss
+D3YUE4 Fam151b  2.959 0.0031170 31.41     1
+P97291    Cdh8 -4.048 0.0001255 88.22     1
+Q62442   Vamp1  1.838 0.0014054 12.89     0
+
+== Q7. Minimum detectable |log2FC|, 4 + 4, balanced batch, moderated t
+posterior SD quantiles, complete: 0.37 0.45 0.61 0.83 1.04 | with missing: 0.93 1.05 1.25 1.53 1.82 
+                 nominal.05 nominal.01 FDR5%,100 true hits FDR5%, 10 true hits
+complete_q25.25%       0.99       1.31                1.89                2.50
+complete_median        1.36       1.80                2.59                3.43
+complete_q75.75%       1.84       2.45                3.52                4.66
+missing_median         2.77       3.68                5.28                7.00
+n per group for |log2FC| 0.5 and 1 at median SD, FDR5% with 100 true hits: 56 16 

@@ -1,6 +1,6 @@
 ---
 name: repo-audit
-description: Read-only multi-agent audit of a data-analysis repository (code, data, statistics, figures, reproducibility), with verified and consolidated findings in audit/<date>/. Use when the user asks for a multi-agent audit of a repository or project, or to continue one (decisions, remediation stages).
+description: Read-only multi-agent audit of a data-analysis repository (code, data, statistics, figures, reproducibility), with verified and consolidated findings. Use when the user asks for a multi-agent audit of a repository or project, or to continue one (decisions, remediation stages).
 ---
 
 # Multi-agent repository audit
@@ -10,8 +10,13 @@ Paths below are relative to this skill's folder; give agents absolute paths.
 
 ## Rules
 
-1. **Read-only until the user decides.** The only folder written in the audited repository is
-   `audit/<YYYY-MM-DD>/`. No pipeline file, table, figure or report changes; no pipeline runs except dry-runs.
+1. **Read-only until the user decides.** Write only in the audit folder, called `<audit>` below. No pipeline file, table,
+   figure or report of the audited repository changes; no pipeline runs except dry-runs.
+   - **Public repository with public data:** `<audit>` = `audits/<repository>/<project>/<YYYY-MM-DD>/` in the multiagent-audit
+     repository that holds this skill (`readlink -f` of the skill folder, two levels up). Leave `<project>/` out when the
+     repository has only one project. Add a row to `audits/README.md`.
+   - **Private repository or unpublished data:** `<audit>` = `audit/<YYYY-MM-DD>/` in the audited repository. The
+     multiagent-audit repository is public: nothing from such an audit goes there.
 2. Checks that write files, rerun code or need altered configs run on a copy in the scratchpad.
 3. Priority: **scientific validity** first, then correctness, reproducibility and presentation, unless the user
    sets another one.
@@ -26,7 +31,7 @@ Paths below are relative to this skill's folder; give agents absolute paths.
 ## Phase 0: scope (orchestrator)
 
 1. Read README, CLAUDE.md, Snakefiles and configs; list projects, code size, datasets and public reports.
-   Read earlier `audit/*/README.md`: do not reopen decisions the user already made.
+   Read the earlier reports of the repository (both places in rule 1): do not reopen decisions the user already made.
 2. Record `git rev-parse HEAD` and `git status --porcelain --ignored` in the scratchpad. If there are
    uncommitted changes, tell the user which state is being audited.
 3. Choose the domain checklists in `domains/`. If none fits, write a short one for this audit (assumptions of the
@@ -35,13 +40,16 @@ Paths below are relative to this skill's folder; give agents absolute paths.
 
 | Size | Agents |
 |---|---|
-| Small (one dataset, up to about 10 scripts) | A1 code, A2 data, A3 science, A4 figures, A5 reproducibility |
-| Large (several projects or distinct analyses) | Split A3 and A4 by group of projects (A3a, A3b, ...) |
+| Small (one dataset, up to about 10 scripts) | `code-reviewer`, `data-auditor`, `statistics-reviewer`, `figure-reviewer`, `reproducibility-checker` |
+| Large (several projects or distinct analyses) | Split `statistics-reviewer` and `figure-reviewer` by scope and add it to the name (`statistics-reviewer-de`, `statistics-reviewer-meta`, ...) |
 
-5. Create `audit/<date>/agents/<agent>/checks/` for each agent. If `audit/<date>/` exists, continue it or ask;
+   Use these names for the folders, the findings, the report and the messages to the user. Role files:
+   `code-reviewer` `roles/code.md`, `data-auditor` `roles/data.md`, `statistics-reviewer` `roles/science.md`,
+   `figure-reviewer` `roles/figures.md`, `reproducibility-checker` `roles/reproducibility.md`.
+5. Create `<audit>/agents/<agent>/checks/` for each agent. If `<audit>` exists, continue it or ask;
    never overwrite it.
 
-## Phase 1: A1, A2, A4 and A5 in parallel
+## Phase 1: all except the statistics-reviewer, in parallel
 
 Launch them in one message, with `general-purpose` agents. Each prompt contains:
 - repository path, scope, audited commit, the user's priority, and past decisions that bear on the role;
@@ -49,21 +57,22 @@ Launch them in one message, with `general-purpose` agents. Each prompt contains:
 - its output folder and finding prefix;
 - rules 1, 2, 4, 5 and 6 above, in full.
 
-## Phase 2: A3
+## Phase 2: statistics-reviewer
 
-Start A3 only after A1 and A2 finish: it reads A1's description of what the code **actually does** and A2's data
-profile. Include the hand-offs the other agents addressed to it.
+Start it only after the code-reviewer and the data-auditor finish: it reads the first one's description of what the
+code **actually does** and the second one's data profile. Include the hand-offs the other agents addressed to it.
 
 ## Phase 3: verification and consolidation (orchestrator)
 
-1. Run `python3 scripts/check_findings.py <repo>/audit/<date>` and fix format problems.
+1. Run `python3 scripts/check_findings.py <audit>` and fix format problems.
 2. **Re-run every Critical finding yourself**, and every High finding that changes a published number or
    conclusion. Read the check script first, then run it with outputs in `verification/`. Try at least one
    alternative explanation or specification. Record reproduced, nuanced or refuted.
 3. Merge duplicates into `AUD-nn` findings that list their sources. Resolve severity conflicts with the scale in
    `templates/finding.md` and record them.
-4. Write `audit/<date>/README.md` from `templates/report.md`, including the checks that found **no** problem.
-5. Compare HEAD and the status with phase 0: only `audit/<date>/` may differ. Report any other change.
+4. Write `<audit>/README.md` from `templates/report.md`, including the checks that found **no** problem.
+5. Compare HEAD and the status with phase 0: nothing may differ (or only `audit/<date>/`, when the
+   audit is stored there). Report any other change.
 
 ## Phase 4: user decisions
 

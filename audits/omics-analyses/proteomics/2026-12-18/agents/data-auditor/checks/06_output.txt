@@ -1,0 +1,82 @@
+rho logFC~MW all -0.323 ; without mito/ribosome proteins -0.305 n 4598 ; complete without -0.339 ; observed-only (noimp)  -0.294 
+median logFC by MW
+    <30    >=70   30-70 
+ 0.4642 -0.0263  0.0139 
+      <30      >=70     30-70 
+ 0.475063 -0.037099  0.000096 
+       
+by      Down   NS   Up
+  <30      2 1484   19
+  >=70     3 1653    0
+  30-70    4 2011   10
+       up
+by      FALSE TRUE
+  <30    1320  185
+  >=70   1645   11
+  30-70  1953   72
+       dn
+by      FALSE TRUE
+  <30    1499    6
+  >=70   1639   17
+  30-70  2000   25
+pair rho -0.253 -0.269 
+relabelings |rho| sorted 0.53 0.53 0.46 0.46 0.45 0.45 0.4 0.4 0.37 0.37 0.36 0.36 0.3 0.3 0.28 0.28 0.25 0.25 0.23 0.23 0.18 0.18 0.17 0.17 0.15 0.15 0.13 0.13 0.1 0.1 0.03 0.03 0.03 0.03 0.02 0.02 
+Mensagens de aviso:
+1: In bitr(unique(s8[s8 != ""]), "SYMBOL", "ENTREZID", org.Mm.eg.db) :
+  3.06% of input gene IDs are fail to map...
+2: In fgseaMultilevel(pathways = pathways, stats = stats, minSize = minSize,  :
+  There were 63 pathways for which P-values were not calculated properly due to unbalanced (positive and negative) gene-level statistic values. For such pathways pval, padj, NES, log2err are set to NA. You can try to increase the value of the argument nPermSimple (for example set it nPermSimple = 10000)
+3: In fgseaMultilevel(pathways = pathways, stats = stats, minSize = minSize,  :
+  For some of the pathways the P-values were likely overestimated. For such pathways log2err is set to NA.
+Mensagen de aviso:
+In bitr(unique(s8[s8 != ""]), "SYMBOL", "ENTREZID", org.Mm.eg.db) :
+  3.06% of input gene IDs are fail to map...
+Mensagen de aviso:
+In bitr(unique(s8[s8 != ""]), "SYMBOL", "ENTREZID", org.Mm.eg.db) :
+  3.06% of input gene IDs are fail to map...
+Mensagens de aviso:
+1: In bitr(unique(s8[s8 != ""]), "SYMBOL", "ENTREZID", org.Mm.eg.db) :
+  3.06% of input gene IDs are fail to map...
+2: In preparePathwaysAndStats(pathways, stats, minSize, maxSize, gseaParam,  :
+  There are ties in the preranked stats (2.08% of the list).
+The order of those tied genes will be arbitrary, which may produce unexpected results.
+GO sig: published 104 rerun 104 ; MW-residual 54 kept of published 29 ; residual from non-mito/ribo trend 50 kept 25 
+ MW alone as rank: sig 1403 of published sig with same sign 76 
+                                  T   NES p.adjust    NES p.adjust    NES p.adjust    NES p.adjust
+       mitochondrial inner membrane  1.68 9.00e-07  1.485  0.05749  1.509  0.05565  2.839 5.21e-29
+          oxidative phosphorylation  1.78 4.88e-04  1.283  0.53759  1.293  0.53165  3.049 1.81e-18
+                 cytosolic ribosome  1.84 3.80e-04  1.170  0.75780  1.224  0.68020  2.831 3.16e-13
+             translation at synapse  1.97 3.80e-04  1.264  0.70933  1.255  0.69660  2.790 9.91e-11
+ structural constituent of ribosome  1.87 1.78e-05  0.956  1.00000  1.011  0.98427  3.252 1.90e-25
+                 G protein activity  2.05 3.56e-06  1.746  0.06716  1.786  0.06136  3.184 8.09e-18
+                    histone binding -2.02 7.88e-03 -2.041  0.01365 -2.076  0.01055 -1.532 5.84e-02
+                  chromatin binding -1.94 1.65e-04 -1.730  0.02464 -1.748  0.02111 -1.920 5.22e-05
+             chromatin organization    NA       NA -1.790  0.00328 -1.780  0.00448 -1.372 8.03e-02
+                 proteasome complex  1.11 8.70e-01 -0.965  0.99256 -0.881  1.00000  0.877 8.07e-01
+remaining after MW (nonset trend)
+ ONTOLOGY                                                             Description setSize   NES p.adjust
+       MF                                                             DNA binding     260 -1.98 2.36e-06
+       MF                    transcription regulatory region nucleic acid binding      93 -2.11 7.50e-04
+       MF                                             double-stranded DNA binding     119 -2.08 7.50e-04
+       MF                             transcription cis-regulatory region binding      91 -2.06 1.25e-03
+       MF                           sequence-specific double-stranded DNA binding      98 -2.03 1.65e-03
+       BP negative regulation of nucleobase-containing compound metabolic process     285 -1.69 1.89e-03
+       CC                                                              chromosome     292 -1.68 1.89e-03
+       BP                        regulation of transcription by RNA polymerase II     371 -1.63 1.89e-03
+       BP                                      transcription by RNA polymerase II     402 -1.62 1.89e-03
+       BP                            negative regulation of RNA metabolic process     253 -1.69 2.89e-03
+       BP                                                            RNA splicing     176 -1.77 2.93e-03
+       MF                                           sequence-specific DNA binding     126 -1.88 3.36e-03
+       BP                                                  chromatin organization     173 -1.78 4.48e-03
+       BP                                 purine ribonucleotide metabolic process     187  1.75 8.73e-03
+       CC                                                               chromatin     172 -1.73 8.73e-03
+       CC                                                        synaptic vesicle     206  1.69 8.90e-03
+       BP               positive regulation of transcription by RNA polymerase II     225 -1.69 8.90e-03
+       BP                                                               autophagy     274  1.68 8.90e-03
+       BP                                  process utilizing autophagic mechanism     274  1.68 8.90e-03
+       MF                                                         histone binding      46 -2.08 1.06e-02
+       BP                                     purine nucleotide metabolic process     232  1.68 1.06e-02
+       BP                                      ribose phosphate metabolic process     204  1.69 1.19e-02
+       BP                                        ribonucleotide metabolic process     197  1.74 1.42e-02
+       BP                                            nucleotide metabolic process     259  1.65 1.42e-02
+       BP                      negative regulation of DNA-templated transcription     211 -1.62 1.42e-02

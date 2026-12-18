@@ -1,6 +1,6 @@
-# A3: scientific and statistical review (SCI)
+# statistics-reviewer: scientific and statistical review (SCI)
 
-Read A1's `analysis_logic.md` and A2's `profile.md` first. Besides `findings.md`, write `missing_analyses.md`
+Read `analysis_logic.md` (code-reviewer) and `profile.md` (data-auditor) first. Besides `findings.md`, write `missing_analyses.md`
 (ranked; why it matters here, effort, short implementation sketch; include what is **not** worth doing).
 
 Check:

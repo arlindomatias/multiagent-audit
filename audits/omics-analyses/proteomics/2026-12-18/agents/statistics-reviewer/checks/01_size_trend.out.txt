@@ -1,0 +1,104 @@
+max |logFC - published|: 1.75e-14  calls 29 9 
+Mensagen de aviso:
+Partial NA coefficients for 20 probe(s) 
+Mensagen de aviso:
+Partial NA coefficients for 20 probe(s) 
+rho logFC~mass: imputed -0.3235 | no imputation -0.2941 | complete only -0.3582 | complete, no mito/ribosome -0.3223 | complete-protein centring -0.3235 
+within batch, complete: B1 -0.2767 B2 -0.3094 
+
+Adjacent pairs (Sham i vs ACT i) rho: -0.47 0.14 0.19 -0.51 
+Within-group pairs, rho of the difference with mass (no treatment difference):
+   Sham_1 - Sham_2 0.4 
+   Sham_3 - Sham_4 -0.27 
+   ACT_1 - ACT_2 -0.22 
+   ACT_3 - ACT_4 0.4 
+   Sham_1 - Sham_3 0.25 
+   Sham_1 - Sham_4 0.08 
+   Sham_2 - Sham_3 -0.21 
+   Sham_2 - Sham_4 -0.34 
+   ACT_1 - ACT_3 -0.38 
+   ACT_1 - ACT_4 -0.15 
+   ACT_2 - ACT_3 -0.21 
+   ACT_2 - ACT_4 0.12 
+
+False splits (balanced in batch), complete proteins: rho and slope (log2 per 10-fold mass)
+       i nACT    rho  slope    R2
+ [1,]  1    4 -0.358 -0.429 0.080
+ [2,]  2    3 -0.033  0.020 0.000
+ [3,]  3    3  0.251  0.280 0.036
+ [4,]  4    3 -0.462 -0.590 0.136
+ [5,]  5    3 -0.232 -0.329 0.045
+ [6,]  6    3 -0.447 -0.573 0.134
+ [7,]  7    3 -0.284 -0.338 0.046
+ [8,]  8    2  0.098  0.120 0.007
+ [9,]  9    2 -0.133 -0.124 0.006
+[10,] 10    2  0.027  0.111 0.005
+[11,] 11    2  0.153  0.137 0.009
+[12,] 12    2  0.300  0.372 0.062
+[13,] 13    2 -0.530 -0.733 0.191
+[14,] 14    2 -0.396 -0.498 0.088
+[15,] 15    2 -0.370 -0.473 0.105
+[16,] 16    2 -0.175 -0.238 0.026
+[17,] 17    1 -0.020 -0.024 0.000
+[18,] 18    1  0.169  0.211 0.021
+splits with |rho| >= real: 6 of 18; among the 9 orthogonal: 3 
+
+per-sample slopes: 0.68 -0.54 0.13 0.6 -0.74 -0.22 0.42 -0.31 
+             Estimate Std. Error  t value Pr(>|t|)
+(Intercept)  0.006128     0.3097  0.01978   0.9850
+grpACT      -0.429262     0.3577 -1.20018   0.2838
+batB2        0.417005     0.3577  1.16591   0.2962
+
+Slope ACT-Sham for < 30 kDa vs >= 70 kDa, sample level (mean deviation difference):
+Sham_1 Sham_2 Sham_3 Sham_4  ACT_1  ACT_2  ACT_3  ACT_4 
+ -0.65   0.51  -0.15  -0.51   0.76   0.06  -0.38   0.37 
+            Estimate Std. Error t value Pr(>|t|)
+(Intercept) -0.03171     0.3082 -0.1029   0.9221
+grpACT       0.40489     0.3559  1.1376   0.3068
+batB2       -0.34147     0.3559 -0.9594   0.3814
+
+== alternatives: regression of logFC (complete proteins, standardised covariates)
+cor mass-length 0.9968  mass-intensity -0.4152  logFC-intensity 0.1046  logFC-length -0.3586 
+            Estimate Std. Error t value Pr(>|t|)
+(Intercept)   0.1475     0.0085   17.42        0
+mass         -0.1494     0.0085  -17.65        0
+            Estimate Std. Error  t value Pr(>|t|)
+(Intercept)   0.1218     0.0168   7.2486   0.0000
+mass         -0.1623     0.0099 -16.3810   0.0000
+int          -0.0402     0.0098  -4.0783   0.0000
+mito          0.1071     0.0212   5.0544   0.0000
+ribo         -0.0249     0.0470  -0.5311   0.5954
+nuc          -0.0498     0.0184  -2.7117   0.0067
+memb         -0.0024     0.0184  -0.1320   0.8950
+cyt           0.0266     0.0184   1.4446   0.1487
+syn           0.0295     0.0207   1.4270   0.1537
+er            0.0224     0.0253   0.8864   0.3754
+ext           0.0013     0.0336   0.0387   0.9691
+R2 mass only 0.07996 ; without mass 0.02358 ; full 0.09177 
+all observed, with missing count:             Estimate Std. Error t value Pr(>|t|)
+(Intercept)   0.1531     0.0112  13.644   0.0000
+scale(mass)  -0.1571     0.0103 -15.205   0.0000
+scale(int)   -0.0174     0.0125  -1.390   0.1646
+nmiss        -0.0697     0.0108  -6.471   0.0000
+rho within intensity quintiles: -0.18 -0.3 -0.39 -0.44 -0.46 
+rho inside mito -0.38 n 823 
+rho inside ribo -0.26 n 131 
+rho inside nuc -0.35 n 1371 
+rho inside memb -0.35 n 1952 
+rho inside cyt -0.35 n 1416 
+rho inside syn -0.36 n 1065 
+rho inside er -0.38 n 485 
+rho inside ext -0.34 n 245 
+
+Median deviation ACT-Sham by mass bin (approx. gel slices), complete proteins, per batch
+   (0,12] (12,16] (16,20] (20,25] (25,32] (32,40] (40,50] (50,65] (65,85] (85,120] (120,180] (180,1e+04]
+n  151.00  160.00  173.00  325.00  326.00  407.00  414.00  474.00  351.00   383.00    240.00      183.00
+B1   0.13    0.22    0.25    0.33    0.38   -0.03   -0.31   -0.41    0.09    -0.17     -0.34       -0.36
+B2   0.17    0.15    0.24    0.21    0.22    0.13   -0.16   -0.05   -0.06    -0.13     -0.28       -0.01
+
+QC only: ACT-MnBuOE raw iBAQ, same slope per sample (12 samples, complete in all)
+Mensagen de aviso:
+Expecting numeric in F3417 / R3417C6: got 'v' 
+ Sham_1  Sham_2  Sham_3  Sham_4   ACT_1   ACT_2   ACT_3   ACT_4 ACTMn_1 ACTMn_2 ACTMn_3 ACTMn_4 
+   0.63   -0.62    0.08    0.56   -0.81   -0.29    0.37   -0.36    0.18    0.12    0.37   -0.22 
+SD of slopes within group and batch: 0.5 

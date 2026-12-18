@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check the findings of an audit: format, duplicate IDs and counts by agent and severity.
 
-Usage: python3 check_findings.py <repo>/audit/<date>
+Usage: python3 check_findings.py <audit folder>
 Reads agents/*/findings.md, writes nothing. Exit code 1 if there is a problem.
 """
 import re

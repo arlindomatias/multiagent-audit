@@ -1,0 +1,106 @@
+                                 up down medLFC GO.sig GO.up GO.down kept104 KEGG.sig KEGG.up KEGG.down kept12
+own                              29    9  0.118    104    79      25     104       14      14         0     12
+own+size                         11   17 -0.003     34     4      30      10        1       1         0      0
+complete                         14   15 -0.042     93    30      63      42        7       5         2      4
+complete+size                    11   17 -0.004     34     4      30      10        1       1         0      0
+quantile                         23    7  0.123     30    16      14      24        4       1         3      1
+quantile+size                    13   24 -0.001     32     4      28       8        1       1         0      0
+cycloess                         15   11  0.000     69    15      54      24        7       3         4      1
+cycloess+size                    11   20 -0.001     37     4      33       9        1       1         0      0
+own+size(no mito/ribo in curve)  14   16  0.015     37     7      30      11        1       1         0      0
+own, no imputation               36    7  0.093    119    98      21      91       17      17         0     12
+complete, no imputation          16   12 -0.056     97    42      55      54        9       8         1      6
+complete, no imputation+size     12   21 -0.030     11     3       8       1        1       1         0      0
+complete proteins only            9    6 -0.048     73    29      44      32       10       8         2      7
+complete proteins only+size       6   12 -0.023     16     2      14       0        0       0         0      0
+own, logFC residual on mass       5   23 -0.027     29     4      25       7        0       0         0      0
+complete, logFC residual on mass  9   21 -0.027     28     4      24       7        0       0         0      0
+own, ranked by logFC             NA   NA     NA     10     5       5       7        1       1         0      1
+own, ranked by moderated t       NA   NA     NA    130    95      35     101       13      13         0     12
+
+Headline sets: signed adjusted P (sign = direction in ACT)
+                                 inner_membrane OXPHOS_GO cyt_ribosome ribosome_struct synaptic_translation G_protein_activity chromatin_binding histone_binding chromatin_org DNA_binding KEGG_OXPHOS
+own                              +3.1e-07       +0.00078  +0.00078     +1.7e-05        +0.00016             +1.1e-05           -0.00032          -0.0052         -0.00021      <NA>        +0.00052   
+own+size                         +0.031         +0.98     -0.83        +0.95           +1                   +1                 -0.017            -0.025          -0.055        -1e-05      +1         
+complete                         +5.2e-06       +0.037    +0.036       +0.00016        +0.017               +0.00016           -0.00029          -0.015          -0.0018       -2.1e-06    +0.072     
+complete+size                    +0.036         +0.98     -0.83        +0.95           +1                   +1                 -0.02             -0.027          -0.052        -8.5e-06    +1         
+quantile                         +0.0034        +0.39     +0.16        +0.006          +0.07                +0.0031            -0.049            -0.021          -0.023        <NA>        +0.53      
+quantile+size                    +0.24          -0.42     -0.51        +0.98           -0.92                -0.91              -0.12             -0.038          -0.2          -4.7e-05    -0.4       
+cycloess                         +0.0012        +0.36     +0.1         +0.003          +0.052               +0.0012            -0.01             -0.015          -0.015        -9.7e-06    +0.38      
+cycloess+size                    +0.28          -0.93     -0.69        +1              -1                   -1                 -0.05             -0.03           -0.14         -2.9e-05    -0.98      
+own+size(no mito/ribo in curve)  +0.011         +0.97     -0.87        +0.94           +1                   +1                 -0.012            -0.013          -0.02         -2.9e-06    +0.99      
+own, no imputation               +1.9e-06       +1.7e-05  +0.00023     +2e-04          +0.00028             +3.4e-06           -0.0013           -0.002          -5e-04        <NA>        +3.8e-05   
+complete, no imputation          +2.2e-05       +0.0051   +0.037       +0.0033         +0.0098              +1.1e-05           -0.0055           -0.0044         -0.0051       -1.1e-05    +0.016     
+complete, no imputation+size     +0.26          +0.84     -1           -1              +1                   +1                 -0.26             -0.059          -0.078        -0.0039     +1         
+complete proteins only           +0.0024        +0.032    +0.053       +0.013          +0.013               +0.00041           -0.065            -0.018          -0.013        -0.0039     +0.02      
+complete proteins only+size      +0.28          +1        -0.92        -0.97           +1                   +1                 -0.23             -0.078          -0.16         -0.0021     +0.91      
+own, logFC residual on mass      +0.49          -0.75     -0.1         -0.79           -0.65                -0.68              -0.081            -0.04           -0.1          -3.9e-05    -1         
+complete, logFC residual on mass +0.43          -0.8      -0.23        -0.86           -0.7                 -0.71              -0.075            -0.044          -0.12         -7.9e-05    -1         
+own, ranked by logFC             +0.0013        +0.7      +0.39        +0.064          +0.42                +0.16              -0.017            -0.4            -0.064        -0.0013     +0.79      
+own, ranked by moderated t       +7.2e-08       +0.00016  +0.00024     +2.8e-06        +0.00011             +4.9e-06           -0.00023          -0.0075         -6.8e-05      <NA>        +0.00012   
+                                 KEGG_ribosome KEGG_Alzheimer KEGG_Parkinson KEGG_ALS KEGG_Huntington KEGG_prion KEGG_multi_neurodeg
+own                              +8e-06        +0.027         +0.012         +0.034   +0.047          +0.047     +0.0019            
+own+size                         +1            +1             +1             +1       +1              +1         +1                 
+complete                         +6.8e-05      +0.4           +0.53          +0.42    +0.58           +0.51      +0.35              
+complete+size                    +1            +1             +1             +1       +1              +1         +1                 
+quantile                         +0.002        +0.78          +1             +0.78    +0.97           +0.95      +0.64              
+quantile+size                    +0.91         -0.58          -0.38          -0.34    -0.28           -0.24      -0.4               
+cycloess                         +2e-04        +0.68          +0.88          +0.67    +0.88           +0.82      +0.46              
+cycloess+size                    +0.98         -0.98          -0.97          -0.97    -0.97           -0.97      -0.98              
+own+size(no mito/ribo in curve)  +0.99         +0.99          +0.99          +0.99    +0.99           +0.99      +0.99              
+own, no imputation               +3.8e-05      +0.014         +0.0078        +0.014   +0.014          +0.027     +0.00045           
+complete, no imputation          +0.0021       +0.47          +0.45          +0.5     +0.57           +0.5       +0.24              
+complete, no imputation+size     -1            +1             +1             +1       +1              -1         +1                 
+complete proteins only           +0.0086       +0.4           +0.43          +0.4     +0.49           +0.49      +0.27              
+complete proteins only+size      -0.93         +0.98          +0.93          +0.98    +1              -0.98      +1                 
+own, logFC residual on mass      -1            -1             -1             -1       -1              -1         -1                 
+complete, logFC residual on mass -1            -1             -1             -1       -1              -1         -1                 
+own, ranked by logFC             +0.017        +1             +1             +1       +1              +1         +0.85              
+own, ranked by moderated t       +2.2e-06      +0.015         +0.012         +0.015   +0.017          +0.015     +0.00082           
+
+GO terms significant in all size-corrected variants of the four normalisations:
+                                                      name size    NES      padj published
+                                               DNA binding  260 -1.948 8.515e-06     FALSE
+          regulation of transcription by RNA polymerase II  371 -1.687 1.602e-03     FALSE
+                        transcription by RNA polymerase II  402 -1.655 2.172e-03     FALSE
+                                                chromosome  292 -1.651 7.465e-03     FALSE
+                      ribonucleoprotein complex biogenesis  156 -1.836 7.465e-03     FALSE
+              negative regulation of RNA metabolic process  253 -1.666 7.465e-03     FALSE
+                               double-stranded DNA binding  119 -1.842 7.648e-03      TRUE
+                             sequence-specific DNA binding  126 -1.847 7.648e-03      TRUE
+ positive regulation of transcription by RNA polymerase II  225 -1.668 9.444e-03     FALSE
+      transcription regulatory region nucleic acid binding   93 -1.877 1.319e-02      TRUE
+                                                 autophagy  273  1.615 2.039e-02     FALSE
+                    process utilizing autophagic mechanism  273  1.615 2.039e-02     FALSE
+               transcription cis-regulatory region binding   91 -1.794 2.040e-02      TRUE
+                                                 chromatin  172 -1.659 2.262e-02      TRUE
+                                           histone binding   46 -1.967 2.719e-02      TRUE
+             sequence-specific double-stranded DNA binding   98 -1.795 3.734e-02      TRUE
+                               single-stranded DNA binding   38 -1.900 4.522e-02     FALSE
+
+Size-matched permutation on the published ranking (20 mass bins; analytic mean/variance, BH over sets; headline checked with 10000 draws)
+GO unmatched random sets: 258 (up 112 ) ; size matched: 93 (up 30 )
+KEGG unmatched random sets: 19 (up 16 ) ; size matched: 7 (up 7 )
+                     z_unmatched padj_unmatched z_matched padj_matched p_draws
+inner_membrane               7.8        3.7e-11      3.50      3.2e-02  0.0005
+OXPHOS_GO                    5.5        9.7e-06      2.20      3.4e-01  0.0260
+cyt_ribosome                 5.3        2.9e-05      1.70      5.5e-01  0.0850
+ribosome_struct              6.3        2.7e-07      0.88      8.1e-01  0.3900
+synaptic_translation         5.1        6.1e-05      1.80      5.3e-01  0.0720
+G_protein_activity           7.5        7.9e-11      2.80      1.7e-01  0.0049
+chromatin_binding           -5.4        1.5e-05     -4.60      1.3e-03  0.0001
+histone_binding             -4.4        7.1e-04     -4.20      3.3e-03  0.0002
+chromatin_org               -5.3        2.4e-05     -5.00      3.8e-04  0.0001
+DNA_binding                 -6.8        1.0e-08     -6.90      2.7e-08  0.0001
+KEGG_OXPHOS                  5.7        1.4e-06      3.00      8.2e-02  0.0030
+KEGG_ribosome                6.5        2.4e-08      0.91      8.0e-01  0.3600
+KEGG_Alzheimer               3.7        6.1e-03      3.30      4.9e-02  0.0012
+KEGG_Parkinson               4.0        2.2e-03      2.50      2.4e-01  0.0140
+KEGG_ALS                     3.4        1.3e-02      2.20      3.5e-01  0.0280
+KEGG_Huntington              3.5        1.2e-02      2.20      3.8e-01  0.0310
+KEGG_prion                   3.7        6.1e-03      2.00      5.1e-01  0.0480
+KEGG_multi_neurodeg          4.2        8.7e-04      3.10      6.8e-02  0.0021
+
+Do mass curves from unrelated protein classes agree? (per sample, complete proteins; mito/ribosome vs the rest; correlation of the two fitted curves over 10-100 kDa)
+Sham_1 Sham_2 Sham_3 Sham_4  ACT_1  ACT_2  ACT_3  ACT_4 
+  0.99   0.92   0.93   0.98   0.90   0.90   0.85   0.91 

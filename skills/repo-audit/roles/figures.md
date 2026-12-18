@@ -1,4 +1,4 @@
-# A4: figures and reports (VIS)
+# figure-reviewer: figures and reports (VIS)
 
 Open every figure; do not judge from the code alone. Besides `findings.md`, write `panels.md` (figures to merge,
 redraw or drop, and a one-page summary panel).
