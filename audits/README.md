@@ -11,6 +11,7 @@ Notes:
 
 - Both audits were made before the projects were joined in `omics-analyses`. Inside the files, paths such as `audit/<date>/...` and
   `results/...` refer to the repository as it was then (`bulk-rna-seq` or `proteomics`). To run a check script again, adapt the path.
+- The old commit hashes of the imported repositories are matched to the new ones in [COMMITS.md](omics-analyses/COMMITS.md).
 - The findings describe the audited commit. The plan and progress of the fixes are in section 9 of each report. Results quoted there
   may have been corrected or withdrawn since: the current ones are in the project itself.
 - Only audits of public repositories with public data are stored here.

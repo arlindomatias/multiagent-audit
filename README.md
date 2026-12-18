@@ -1,7 +1,7 @@
 # Multi-agent audit
 
 A [Claude Code](https://code.claude.com) skill that audits a data-analysis repository with several specialised
-agents. It generalises the audit of [bulk-rna-seq](https://github.com/arlindomatias/bulk-rna-seq) (2026-12-14), so
+agents. It generalises the audit of the bulk RNA-seq projects of [omics-analyses](https://github.com/arlindomatias/omics-analyses) (2026-12-14), so
 the same method can be used in other repositories.
 
 ## How it works
