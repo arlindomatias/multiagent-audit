@@ -1,10 +1,18 @@
 # Multi-agent audit
 
-A [Claude Code](https://code.claude.com) skill that audits a data-analysis repository with several specialised
-agents. It generalises the audit of the bulk RNA-seq projects of [omics-analyses](https://github.com/arlindomatias/omics-analyses) (2026-12-14), so
+Two independent [Claude Code](https://code.claude.com) skills for data-analysis repositories:
+
+| Skill | What it does | Changes the repository? |
+|---|---|---|
+| `/repo-audit` | Audits code, data, statistics, figures and reproducibility with several specialised agents | No, until the fixes are approved |
+| `/repo-standardize` | Restructures a repository to a [standard layout](skills/repo-standardize/standard.md) and proves that no result changed | Yes, after the plan is approved |
+
+## `/repo-audit`
+
+The audit generalises the audit of the bulk RNA-seq projects of [omics-analyses](https://github.com/arlindomatias/omics-analyses) (2026-12-14), so
 the same method can be used in other repositories.
 
-## How it works
+### How it works
 
 | Phase | Who | Output |
 |---|---|---|
@@ -18,13 +26,32 @@ the same method can be used in other repositories.
 Phases 0 to 4 are read-only: they change nothing in the audited project. Audits of public repositories are stored here, in
 [`audits/`](audits/README.md); those of private repositories or unpublished data stay in the audited repository.
 
+## `/repo-standardize`
+
+1. **Diagnosis:** finds the projects and their type. Pipelines, notebook projects and repositories with one project in the root have
+   different rules; websites, tools and profiles are left alone.
+2. **Plan:** moves, edits and open choices. Nothing changes before approval.
+3. **Backup and rehearsal**, then the change, in small commits.
+4. **Verification:** tables, figures and data identical, links working, and no analysis scheduled by Snakemake.
+
+It runs alone, without the audit agents. The audit only suggests it when the structure is a problem.
+
+| Path in `skills/repo-standardize/` | Contents |
+|---|---|
+| `SKILL.md`, `standard.md` | Instructions and the standard |
+| `scripts/check_structure.py` | Read-only diagnosis |
+| `scripts/snapshot.py` | Checksums before and after |
+| `scripts/check_links.py` | Links in Markdown and HTML |
+| `scripts/smk_relocate.py`, `scripts/rebuild_reports.sh` | Moved Snakemake projects: run records and reports |
+
 ## Install and use
 
 ```bash
-./install.sh     # links skills/repo-audit into ~/.claude/skills
+./install.sh     # links the skills into ~/.claude/skills
 ```
 
-Then open Claude Code in the repository to audit and type `/repo-audit` (optionally with the scope or priority).
+Then open Claude Code in the repository and type `/repo-audit` (optionally with the scope or priority) or `/repo-standardize`
+(`/repo-standardize check` gives only the diagnosis).
 An update of this repository applies to every project at once.
 
 ## Audits
@@ -34,7 +61,7 @@ An update of this repository applies to every project at once.
 | [bulk-rna-seq](audits/omics-analyses/bulk-rna-seq/2026-12-14/README.md) | 2026-12-14 |
 | [proteomics](audits/omics-analyses/proteomics/2026-12-18/README.md) | 2026-12-18 |
 
-## Contents (`skills/repo-audit/`)
+## Contents of `skills/repo-audit/`
 
 | Path | Contents |
 |---|---|

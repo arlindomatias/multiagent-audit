@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
-# Link the skill into ~/.claude/skills, so every repository uses this copy. Remove the link to uninstall.
+# Link the skills into ~/.claude/skills, so every repository uses this copy. Remove the links to uninstall.
 set -euo pipefail
-src="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/skills/repo-audit"
-dest="$HOME/.claude/skills/repo-audit"
-if [ -L "$dest" ] && [ "$(readlink -f "$dest")" = "$src" ]; then
-  echo "Already installed: $dest"
-elif [ -e "$dest" ] || [ -L "$dest" ]; then
-  echo "Not installed: $dest already exists and is something else." >&2
-  exit 1
-else
-  mkdir -p "$(dirname "$dest")"
-  ln -s "$src" "$dest"
-  echo "Installed: $dest -> $src"
-fi
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/skills"
+status=0
+mkdir -p "$HOME/.claude/skills"
+for src in "$root"/*/; do
+  src="${src%/}"; dest="$HOME/.claude/skills/$(basename "$src")"
+  if [ -L "$dest" ] && [ "$(readlink -f "$dest")" = "$src" ]; then
+    echo "Already installed: $dest"
+  elif [ -e "$dest" ] || [ -L "$dest" ]; then
+    echo "Not installed: $dest already exists and is something else." >&2
+    status=1
+  else
+    ln -s "$src" "$dest"
+    echo "Installed: $dest -> $src"
+  fi
+done
+exit $status

@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Keep Snakemake from scheduling analyses only because files moved.
+
+smk_relocate.py --snapshot before.json --new <repository> [--moves moves.tsv] [--apply]
+
+Run it at the FINAL location, after the paths were edited and the diff was reviewed. Without --apply it only counts.
+1. File times: git and copies reset them. Files get back the time they had. For edited files this is right only when every edit is a
+   path, a comment or a link: that is why the review comes first.
+2. Run records (.snakemake/metadata): paths of moved files are rewritten, and the environment hash is recomputed, because Snakemake
+   includes the folder path in it. The hash changes only if the stored one matches the old location and the environment file and lock are
+   unchanged (except comments).
+Then run `snakemake -n`: what is still scheduled needs an explanation. Do not hide it with --touch."""
+import argparse
+import base64
+import hashlib
+import json
+import os
+import re
+from collections import Counter
+from pathlib import Path
+
+from moves import move, read_moves
+
+ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+ap.add_argument("--snapshot", required=True); ap.add_argument("--new", required=True)
+ap.add_argument("--moves"); ap.add_argument("--apply", action="store_true")
+a = ap.parse_args()
+snap = json.loads(Path(a.snapshot).read_text())
+old_root, old, N, mv = snap["root"], snap["files"], Path(a.new).resolve(), read_moves(a.moves)
+dirs = {os.path.dirname(f) for f in old}
+dirs |= {d[:i] for d in dirs for i in range(len(d)) if d[i] == "/"}
+n = Counter()
+for f, (_, t) in old.items():
+    q = move(f, mv)
+    if q and (N / q).is_file() and (N / q).stat().st_mtime_ns != t:
+        n["file times restored"] += 1
+        if a.apply:
+            os.utime(N / q, ns=(t, t))
+
+SEP = r"(?<![\w./~-])((?:\.\./)*[\w][\w.-]*(?:/[\w.-]+)*/?)"
+
+
+def rewriter(p_old, p_new):
+    def one(m):
+        tok = m[1]
+        path = os.path.normpath(os.path.join(p_old, tok))
+        if "/" not in tok or not (path in old or path in dirs):
+            return tok
+        q = move(path, mv)
+        if not q:
+            return tok
+        r = os.path.relpath(q, p_new) + ("/" if tok.endswith("/") else "")
+        return r
+
+    def fix(x):
+        if isinstance(x, str):
+            return re.sub(SEP, one, x)
+        if isinstance(x, list):
+            return [fix(i) for i in x]
+        if isinstance(x, dict):
+            return {fix(k): fix(v) for k, v in x.items()}
+        return x
+    return fix
+
+
+def env_hash(text, pin, deploy, prefix):
+    h = hashlib.md5(str(prefix).encode())
+    for part in (deploy, pin, text):
+        h.update(part or b"")
+    return hashlib.md5(h.hexdigest().encode()).hexdigest()
+
+
+unknown = Counter()
+for s in [f for f in old if os.path.basename(f) == "Snakefile"]:
+    q = move(s, mv)
+    if not q or not (N / q).is_file():
+        continue
+    p_old, p_new = os.path.dirname(s), os.path.dirname(q)
+    fix, hashes = rewriter(p_old, p_new), {}
+    for y in [f for f in old if f.endswith((".yaml", ".yml"))]:
+        z = move(y, mv)
+        if not z or not (N / z).is_file():
+            continue
+        before, now = snap["envs"].get(y, "").encode(), (N / z).read_bytes()
+        bare = [[w.split(b"#")[0].rstrip() for w in x.splitlines() if w.split(b"#")[0].strip()] for x in (before, now)]
+        extra, ok = {}, before and bare[0] == bare[1]  # only comments may differ
+        for e in (".linux-64.pin.txt", ".post-deploy.sh"):
+            w, v = y.rsplit(".", 1)[0] + e, Path(str(N / z).rsplit(".", 1)[0] + e)
+            extra[e] = v.read_bytes() if v.is_file() else None
+            ok = ok and (old[w][0] if w in old else None) == (hashlib.sha256(extra[e]).hexdigest() if extra[e] is not None else None)
+        if ok:
+            pin, dep = extra[".linux-64.pin.txt"], extra[".post-deploy.sh"]
+            hashes[env_hash(before, pin, dep, os.path.join(old_root, p_old, ".snakemake/conda"))] = env_hash(now, pin, dep, N / p_new / ".snakemake/conda")
+    meta = N / p_new / ".snakemake/metadata"
+    for r in [x for x in meta.rglob("*") if x.is_file()] if meta.is_dir() else []:
+        n["run records"] += 1
+        rec = json.loads(r.read_text())
+        keep = ("conda_env", "software_stack_hash", "job_hash")
+        new = {k: (v if k in keep else fix(v)) for k, v in rec.items()}
+        if isinstance(new.get("input"), list):
+            new["input"] = sorted(new["input"])  # Snakemake stores them sorted
+        k = rec.get("software_stack_hash")
+        if k in hashes:
+            new["software_stack_hash"] = hashes[k]
+        elif k and k != hashlib.md5().hexdigest() and k not in hashes.values():
+            unknown[f"{p_new}: {rec.get('rule')}"] += 1
+        if new != rec:
+            n["run records updated"] += 1
+            if a.apply:
+                t = r.stat().st_mtime_ns
+                r.write_text(json.dumps(new)); os.utime(r, ns=(t, t))
+        try:  # outputs that changed place inside the project have their path in the name of the record
+            o = base64.urlsafe_b64decode(r.name + "=" * (-len(r.name) % 4)).decode()
+            oq = move(os.path.normpath(os.path.join(p_old, o)), mv)
+            if oq and os.path.relpath(oq, p_new) != os.path.normpath(o):
+                n["run records renamed"] += 1
+                if a.apply:
+                    r.rename(r.with_name(base64.urlsafe_b64encode(os.path.relpath(oq, p_new).encode()).decode()))
+        except (ValueError, UnicodeDecodeError):
+            n["records with long names, not checked"] += 1
+print(*(f"{k}: {v}" for k, v in n.items()), sep="\n")
+if unknown:
+    print("environment hash not recognized (old records, or an edited environment file):", dict(unknown))
+if not a.apply:
+    print("Nothing was written (use --apply).")

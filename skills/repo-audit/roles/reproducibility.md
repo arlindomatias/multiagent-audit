@@ -11,3 +11,5 @@ Check:
 - Inputs: download step, URL, version, checksum. Annotation databases: version or access date.
 - Personal paths, user names, secrets or heavy files in tracked files.
 - The repository conventions in CLAUDE.md; stale text in the docs; broken links.
+- Structure: run `../repo-standardize/scripts/check_structure.py` (read-only, path relative to the repo-audit folder). Put the differences in
+  **one** finding and suggest `/repo-standardize`. Do not propose moving files here.
