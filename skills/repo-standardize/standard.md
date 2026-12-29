@@ -29,11 +29,11 @@ The user's decision wins over the detection. It is recorded in the `CLAUDE.md` o
 | `data/` | Inputs (tables, metadata, sample sheets), intermediate objects (`.rds`, `.h5ad`; git-ignored), small reference files | Heavy files in git |
 | `results/` | Final results as **tables only** (`.csv`, `.tsv`, also `.gz`), including QC summaries | Plots, HTML, R or Python objects |
 | `plots/` | All figures (`.png`, `.pdf`, `.svg`) | Tables |
-| `envs/` | Conda environments and their locks | |
+| `envs/` | Conda environments used only by this project, and their locks. Not needed when every environment is shared (section 3) | |
 | `reports/` | Pipelines: `report.html`, tool reports, session information | Report sources |
 
 - Other folders (`logs/`, `cache/`, `config/`) are allowed when needed. Downloaded annotation goes to `cache/`.
-- Tables and plots are versioned. `*.rds`, `*.h5ad`, `cache/`, `logs/` and `CLAUDE*` are git-ignored. Empty required folders keep a `.gitkeep`.
+- Tables and plots are versioned. `*.rds`, `*.h5ad`, `cache/` and `logs/` are git-ignored. `CLAUDE.md` is versioned: never put it in `.gitignore`. Empty required folders keep a `.gitkeep`.
 - **Heavy files never go into git** (reads, alignments, genomes, indices, raw instrument files, large downloads). They live in
   `$DATA/<dataset>/`, and the path is read from the environment, never hard-coded.
 - No personal paths, secrets or credentials in versioned files, including notebook outputs.
@@ -48,6 +48,18 @@ The user's decision wins over the detection. It is recorded in the `CLAUDE.md` o
 - **Report:** rule `report` (environment `report`) runs `scripts/<role>/report.py`, which reads `plots/` and `results/` and writes
   `reports/report.html` with the shared `scripts/html_report.py`. It explains the whole analysis, takes its numbers from the tables, links to
   the reports of related projects and ends with `Report.appendix()`. It is in `rule all` and has the figures as inputs.
+- **Shared environments:** an environment used by two or more projects is defined once, in the repository-level `scripts/envs/`, with its lock.
+  `report` always is. Projects call it with a relative path (`../../scripts/envs/report.yaml`). `envs/` keeps only what is specific to the project.
+- **One installation folder:** in a repository with several pipelines, all of them install environments in `.snakemake/conda` of the repository
+  root. Each project has a versioned `profiles/default/config.yaml`, which Snakemake reads by itself:
+
+  ```yaml
+  # Conda environments are shared by all projects of the repository.
+  # Keep $PWD: Snakemake would resolve a bare relative path from this folder.
+  conda-prefix: $PWD/../../.snakemake/conda
+  ```
+
+  The number of `../` depends on the depth of the project. A single project in the root needs no profile.
 - Plot code is wrapped in `# <figure name="<plot file stem>">` ... `# </figure>`, so the report can show it.
 - Reports are published with GitHub Pages (branch `main`, root, `.nojekyll`) and committed with the results they describe.
 
@@ -68,7 +80,8 @@ The user's decision wins over the detection. It is recorded in the `CLAUDE.md` o
 
 ## 5. Environments and documentation
 
-- `envs/<name>.yaml` contains `name: <name>` and pinned versions. Its lock is `envs/<name>.linux-64.pin.txt`. Both are updated together.
+- `<name>.yaml` contains `name: <name>` and pinned versions. Its lock is `<name>.linux-64.pin.txt`, in the same folder. Both are updated together.
+- Projects use the same package versions whenever possible. Before creating an environment, check whether a shared one already has the packages.
 - `README.md` in the root (projects, datasets, methods) and in each project (data, steps, how to run, results).
-- `CLAUDE.md` (local): project table, how to run, decisions with dates, current results.
+- `CLAUDE.md` (versioned, so no personal paths or secrets): project table, how to run, decisions with dates, current results.
 - Files are written in English.

@@ -7,7 +7,8 @@ Run it at the FINAL location, after the paths were edited and the diff was revie
 1. File times: git and copies reset them. Files get back the time they had. For edited files this is right only when every edit is a
    path, a comment or a link: that is why the review comes first.
 2. Run records (.snakemake/metadata): paths of moved files are rewritten, and the environment hash is recomputed, because Snakemake
-   includes the folder path in it. The hash changes only if the stored one matches the old location and the environment file and lock are
+   includes the folder path in it. The old folder is the one of the project or the one of the repository root; the new one is read from
+   `conda-prefix` in profiles/default/config.yaml, else it is the one of the project. The hash changes only if the stored one matches the old location and the environment file and lock are
    unchanged (except comments). A lock that was added is accepted when it equals the installed environment.
 Then run `snakemake -n`: what is still scheduled needs an explanation. Do not hide it with --touch."""
 import argparse
@@ -70,6 +71,12 @@ def env_hash(text, pin, deploy, prefix):
     return hashlib.md5(h.hexdigest().encode()).hexdigest()
 
 
+def conda_dir(project):
+    f = project / "profiles/default/config.yaml"
+    m = re.search(r"^conda-prefix:\s*[\"']?\$PWD/([^\s\"'#]+)", f.read_text(), re.M) if f.is_file() else None
+    return (project / (m[1] if m else ".snakemake/conda")).resolve()
+
+
 unknown, locks = Counter(), {}
 for s in [f for f in old if os.path.basename(f) == "Snakefile"]:
     q = move(s, mv)
@@ -94,18 +101,22 @@ for s in [f for f in old if os.path.basename(f) == "Snakefile"]:
                 new_lock, ok = (False if e.endswith("pin.txt") else new_lock), ok and same
         if ok:
             pin, dep = extra[".linux-64.pin.txt"], extra[".post-deploy.sh"]
-            conda_old = os.path.join(old_root, p_old, ".snakemake/conda")
+            olds = {os.path.normpath(os.path.join(old_root, x, ".snakemake/conda")) for x in (p_old, "")}
             if new_lock:  # a lock added now is accepted only if it lists exactly the packages installed when the records were made
-                inner = hashlib.md5(conda_old.encode())
-                for part in (dep, before):
-                    inner.update(part or b"")
-                installed = {x.stem for x in (N / p_new / ".snakemake/conda" / (inner.hexdigest() + "_") / "conda-meta").glob("*.json")}
+                installed = set()
+                for c in olds:
+                    inner = hashlib.md5(c.encode())
+                    for part in (dep, before):
+                        inner.update(part or b"")
+                    for d in (N / p_new / ".snakemake/conda", N / ".snakemake/conda"):
+                        installed = installed or {x.stem for x in (d / (inner.hexdigest() + "_") / "conda-meta").glob("*.json")}
                 locked = {re.sub(r"(\.conda|\.tar\.bz2)$", "", x.split("#")[0].rsplit("/", 1)[-1]) for x in pin.decode().splitlines() if x.startswith("http")}
                 if not installed or installed != locked:
                     locks.setdefault(z, False)
                     continue
                 locks[z] = True
-            hashes[env_hash(before, None if new_lock else pin, dep, os.path.join(old_root, p_old, ".snakemake/conda"))] = env_hash(now, pin, dep, N / p_new / ".snakemake/conda")
+            for c in olds:
+                hashes[env_hash(before, None if new_lock else pin, dep, c)] = env_hash(now, pin, dep, conda_dir(N / p_new))
     meta = N / p_new / ".snakemake/metadata"
     for r in [x for x in meta.rglob("*") if x.is_file()] if meta.is_dir() else []:
         n["run records"] += 1

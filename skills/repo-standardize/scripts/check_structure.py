@@ -84,6 +84,25 @@ single = list(projects) == [Path(".")]
 if single:
     print("  One project in the repository root: the folders go in the root, without an extra level.")
 
+
+def is_env(f):
+    return f.suffix in (".yaml", ".yml") and re.search(r"^dependencies:", (R / f).read_text(errors="replace"), re.M)
+
+
+def check_env(e):
+    s = (R / e).read_text(errors="replace")
+    m = re.search(r"^name:\s*(\S+)", s, re.M)
+    if not m or m[1] != e.stem:
+        say("FIX", f"environment name is {m[1] if m else 'missing'}, the file is {e.name}", [e])
+    if str(e.with_suffix("")) + ".linux-64.pin.txt" not in names:
+        say("FIX", "environment without a lock", [e])
+        if free := [d for d in re.findall(r"^\s+-\s+([\w.\-]+)\s*(?:#.*)?$", s, re.M) if d not in ("conda-forge", "bioconda", "defaults", "nodefaults", "pip")]:
+            say("CHECK", f"{e.name}: packages without a version", free)
+
+
+top_dir = Path(git("rev-parse", "--show-toplevel").strip() or R)
+several = sum(t == "pipeline" for t in projects.values()) > 1
+
 # ---------------------------------------------------------------- each project
 for p, t in sorted(projects.items()):
     print(f"\n{p if str(p) != '.' else '(root)'}   type: {t}")
@@ -91,14 +110,15 @@ for p, t in sorted(projects.items()):
     inside = [f for f in inside if not any(q != p and q in f.parents and p in (q, *q.parents) for q in projects)]
     rel = {f: f.relative_to(p) for f in inside}
     top = {r.parts[0] for r in rel.values() if len(r.parts) > 1}
-    need = ["data", "results", "plots", "envs"] + (["reports"] if t == "pipeline" else ["notebooks"])
     smk = R / p / "Snakefile"
+    uses_shared = t == "pipeline" and smk.is_file() and re.search(r"(?:\.\./)+scripts/envs/", smk.read_text(errors="replace"))
+    need = ["data", "results", "plots"] + ([] if uses_shared else ["envs"]) + (["reports"] if t == "pipeline" else ["notebooks"])
     shared = smk.is_file() and re.search(r"^include\s*:", smk.read_text(errors="replace"), re.M)
     if miss := [x for x in need if not (R / p / x).is_dir()]:
         say("CHECK" if shared and miss == ["envs"] else "FIX", "missing folders" + (" (the included file may have its own envs/)" if shared else ""), miss)
     if not any(r.parts[0] == "README.md" for r in rel.values()):
         say("FIX", "no README.md")
-    extra = top - set(need) - {"logs", "cache", "config", "scripts", "reports"}
+    extra = top - set(need) - {"logs", "cache", "config", "scripts", "reports", "envs", "profiles"}
     if extra and not (p == Path(".") and len(projects) > 1):
         say("CHECK", "folders outside the standard", extra)
 
@@ -117,19 +137,11 @@ for p, t in sorted(projects.items()):
     if unversioned:
         say("FIX", f"{len(unversioned)} tables or plots are not versioned (check .gitignore)", {str(f.parent) for f in unversioned})
 
-    envs = [f for f, r in rel.items() if f.suffix in (".yaml", ".yml") and re.search(r"^dependencies:", (R / f).read_text(errors="replace"), re.M)]
+    envs = [f for f in rel if is_env(f) and f.parts[:2] != ("scripts", "envs")]
     for e in envs:
-        s = (R / e).read_text(errors="replace")
-        m = re.search(r"^name:\s*(\S+)", s, re.M)
         if rel[e].parts[0] != "envs":
             say("FIX", "environment outside envs/", [e])
-        elif not m or m[1] != e.stem:
-            say("FIX", f"environment name is {m[1] if m else 'missing'}, the file is {e.name}", [e])
-        if str(e.with_suffix("")) + ".linux-64.pin.txt" not in names:
-            say("FIX", "environment without a lock", [e])
-        free = [d for d in re.findall(r"^\s+-\s+([\w.\-]+)\s*(?:#.*)?$", s, re.M) if d not in ("conda-forge", "bioconda", "defaults", "nodefaults", "pip")]
-        if free and str(e.with_suffix("")) + ".linux-64.pin.txt" not in names:
-            say("CHECK", f"{e.name}: packages without a version", free)
+        check_env(e)
 
     if t == "pipeline":
         smk = R / p / "Snakefile"
@@ -144,6 +156,11 @@ for p, t in sorted(projects.items()):
                 say("FIX", "rules without log", nolog)
             if re.search(r"^include\s*:", s, re.M):
                 say("CHECK", "the Snakefile includes other files")
+            if several and re.search(r"^\s+conda\s*:", s, re.M):
+                prof = R / p / "profiles/default/config.yaml"
+                m = re.search(r"^conda-prefix:\s*[\"']?\$PWD/([^\s\"'#]+)", prof.read_text(), re.M) if prof.is_file() else None
+                if not m or (R / p / m[1]).resolve() != top_dir / ".snakemake/conda":
+                    say("FIX", "environments are not installed in .snakemake/conda of the repository root (profiles/default/config.yaml)")
             if "reports/report.html" not in s:
                 say("FIX", "no rule writes reports/report.html")
         own = [f for f, r in rel.items() if r.parts[0] == "scripts" and f.suffix.lower() in (".r", ".py", ".sh")]
@@ -188,13 +205,24 @@ for p, t in sorted(projects.items()):
 # ---------------------------------------------------------------- whole repository
 print("\nWhole repository")
 before = sum(found.values())
+for e in files:
+    if e.parts[:2] == ("scripts", "envs") and is_env(e):
+        check_env(e)
+same = {}
+for f in files:
+    q = next((p for p in f.parents if p in projects), None)
+    if f.name.endswith(".linux-64.pin.txt") and projects.get(q, "pipeline") == "pipeline":  # notebook projects keep their own
+        same.setdefault(frozenset(x.split("#")[0] for x in (R / f).read_text().splitlines() if x.startswith("http")), []).append(f)
+for x in same.values():
+    if len(x) > 1:
+        say("FIX", "environments with the same lock (keep one in scripts/envs/)", x)
 size = {f: (R / f).stat().st_size / 1e6 for f in tracked if (R / f).is_file()}
 if x := [f"{f} ({s:.0f} MB)" for f, s in size.items() if s > MAX_MB]:
     say("CHECK", f"versioned files above {MAX_MB} MB", x)
 if x := [f for f in tracked if f.lower().endswith(OBJECTS)]:
     say("FIX", "R or Python objects in git", x)
-if x := [f for f in tracked if Path(f).name.startswith("CLAUDE")]:
-    say("FIX", "CLAUDE files in git", x)
+if x := [f for f in files if f.name == "CLAUDE.md" and str(f) not in tracked]:
+    say("FIX", "CLAUDE.md not versioned (check .gitignore)", x)
 personal, data = [], []
 for f in size:
     if Path(f).suffix.lower() in TEXT and size[f] < 60:

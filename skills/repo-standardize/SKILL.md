@@ -33,6 +33,8 @@ With `check`, or when the user asks only for a diagnosis, stop after phase 1.
      the personal site and any published link;
    - files that exist only on this computer (`git ls-files -oi --exclude-standard`): they would not come back from git;
    - whether the environments still exist and can be rebuilt;
+   - environments that repeat: compare the locks package by package. Equal locks, or one contained in the other, can be shared without changing
+     a version. Different versions of an analysis package mean a rerun: that is the user's choice in phase 2;
    - names that would collide after the move, and the size that newly versioned files add to the repository.
 4. Report: type, what already follows the standard, what does not, and what would break.
 
@@ -58,8 +60,13 @@ Work in small commits, on a clean state:
    (`git filter-repo --to-subdirectory-filter` on a clone, then a merge of unrelated histories) and keep a table of old and new commit hashes.
 2. Edit paths, configs, `.gitignore`, links and docs. Review the diff line by line: only paths, comments and links.
 3. Environments: rename the file together with `name:`. Create a lock from an environment that exists; never write versions from memory.
+   Shared ones go to `scripts/envs/`, and each pipeline gets its `profiles/default/config.yaml` (standard.md, section 3). Do this before step 4.
+   Check with `snakemake --list-conda-envs --use-conda` that every project points to the root folder.
 4. Pipelines, at the final location: `scripts/smk_relocate.py --snapshot before.json --new <repository> --moves moves.tsv` (then `--apply`).
-   It keeps Snakemake from scheduling analyses only because files moved. Do not use `--touch` to hide a job that is scheduled.
+   It keeps Snakemake from scheduling analyses only because files moved, or because the installation folder changed to the shared one.
+   Do not use `--touch` to hide a job that is scheduled. One exception: environments that were merged or renamed with the same versions, which the
+   script does not recognize. Run `snakemake --touch` once per project, only if "Software environment definition has changed" is the only
+   first cause in the dry-run and no output is in `$DATA`. Projects that read the results of others go last.
 5. Reports whose paths or links changed: `SNAKEMAKE=<bin>/snakemake scripts/rebuild_reports.sh <repository> [project ...]`.
 6. Notebooks: change paths in the source and the text only. Saved outputs are results: keep them. If an output shows a personal path, replace
    only that text. Validate each file as JSON and compare the code cells before and after.
@@ -90,6 +97,12 @@ Say what will be pushed and which published addresses will stop working. After t
   the times before restoring a date.
 - **Never install conda environments in parallel:** it emptied files of the shared package cache, which broke other environments.
 - Snakemake includes the folder path in the hash of an environment, so a moved project looks changed although nothing changed.
+- A relative `conda-prefix` in a profile is resolved from the profile's folder when that path exists there, so it can point to the project's own
+  `.snakemake/conda`. `$PWD/...` avoids it.
+- In a shared folder, never run `snakemake --conda-cleanup-envs`: it deletes the environments that the current project does not use. Old
+  per-project environments are deleted only after the check of phase 5, and after asking.
+- `--touch` changes the date of the results. A report that prints file dates then shows a wrong one: take dates from the log of the rule.
+- An environment change can move results that sit near a cutoff. After a rerun chosen by the user, compare the tables by identifier, not by row.
 - Building one report makes Snakemake create the environments of every rule; `rebuild_reports.sh` creates only the one needed.
 - GitHub redirects a renamed repository but not its Pages site.
 - Run one project at a time with `--cores 1` when memory is limited.
